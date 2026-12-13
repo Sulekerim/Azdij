@@ -14,9 +14,8 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .hide{display:none!important}
-main{max-width:1560px;margin:0 auto;padding:20px 16px 60px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-@media (min-width:960px){.grid{grid-template-columns:minmax(0,2.7fr) minmax(320px,1fr);gap:24px;align-items:start}}
+main{max-width:1560px;margin:0 auto;padding:24px 16px 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 /* üst hissə */
 .top{position:relative;background:linear-gradient(180deg,#03231f,#0b5a52);overflow:hidden;color:#fff}
 .top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;background:radial-gradient(1.5px 1.5px at 8% 40%,#fff,transparent),radial-gradient(1px 1px at 22% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 37% 25%,#fff,transparent),radial-gradient(1px 1px at 63% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 30%,#fff,transparent),radial-gradient(1px 1px at 92% 65%,#fff,transparent)}
@@ -26,7 +25,7 @@ main{max-width:1560px;margin:0 auto;padding:20px 16px 60px}
 .bl{animation:bl 1.4s ease-in-out infinite;filter:drop-shadow(0 0 3px currentColor)}
 @keyframes bl{0%,100%{opacity:.2}50%{opacity:1}}
 .logoA{padding:14px 0 16px}
-.logoA svg{display:block;width:clamp(210px,60vw,360px);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.logoA svg{display:block;width:clamp(128px,28vw,186px);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 @media (prefers-reduced-motion:reduce){.bl,.garland i{animation:none;opacity:.9}}
 /* düymələr */
 button,.btn{font:inherit;font-size:.92rem;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
@@ -166,7 +165,7 @@ body:not(.admin) .row.blank,body:not(.admin) .blankh{display:none}
 #admin.card{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;z-index:60;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:10px;font-size:.82rem;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #admin.min{width:auto;max-height:none;overflow:visible;padding:0;border:0;background:transparent;box-shadow:none}#admin.min>*:not(.atog){display:none}
 .atog{font-weight:800;background:var(--accent);color:var(--on);border-color:var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.logoA svg{width:clamp(128px,28vw,186px)}.tree{display:block;width:44px;height:60px;position:relative}
+.tree{display:block;width:44px;height:60px;position:relative}
 .dtbar{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:0 14px 10px;color:#fff;font-weight:700;text-align:center}.dtbar b{font-variant-numeric:tabular-nums;font-size:1.1rem}.dtbar span:empty{display:none}.dtbar span{opacity:.92}
 .logo{width:auto!important;padding:5px 12px}
 .tvl{display:flex;align-items:center;gap:8px;font-weight:900;font-style:italic;font-size:1.2rem;letter-spacing:1px;color:#fff;animation:lgin 1.2s ease}.tvl .dot{width:22px;height:22px;border-radius:50%;background:conic-gradient(#00b5e2 0 33%,#ef3340 0 66%,#509e2f 0);border:2px solid #fff;flex:none;animation:spin 6s linear infinite}
@@ -1308,12 +1307,13 @@ setInterval(paintSch,8000);d2.open=true;paintSch();
 })();
 </script>
 <style>
-@media (min-width:960px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px!important}
-  .colA{grid-column:1/-1}
-  .colB{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-items:start}
-  .colB>*{min-width:0}
-}
+/* ==== Layout nizamlaması: vahid boşluq ritmi ==== */
+:root{--gap:14px}
+.grid{gap:var(--gap)}
+.colA>div{display:flex;flex-direction:column;gap:var(--gap)}
+.colA>div>*{margin-top:0;margin-bottom:0}
+.colA>div>section.wa{margin:0!important}
+main>.share{margin-top:var(--gap)}
 </style>
 </body>
 </html>
