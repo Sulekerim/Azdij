@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="az" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>AZFM11</title>
@@ -1315,5 +1315,82 @@ setInterval(paintSch,8000);d2.open=true;paintSch();
 .colA>div>section.wa{margin:0!important}
 main>.share{margin-top:var(--gap)}
 </style>
+<style>
+/* ==== AZFM11 referans görünüşü: tünd tema + yan panel ==== */
+:root,:root[data-theme="dark"]{--bg:#0a0b0f;--surface:#12141c;--ink:#e9eef7;--muted:#94a3b8;--line:#1f2430;--accent:#3b82f6;--on:#fff;--alert:#ef4444;--link:#60a5fa;--screen:#05070b;--wa-head:#111827;--wa-bg:#0d1220;--wa-in:#151c2b;--wa-out:#173a2b;--wa-ink:#e6edf6;--wa-bar:#12141c}
+:root[data-theme="light"]{--bg:#f4f6fb;--surface:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--on:#fff;--alert:#dc2626;--link:#2563eb;--wa-head:#0f766e;--wa-bg:#eef2f7;--wa-in:#fff;--wa-out:#dcfce7;--wa-ink:#0f172a;--wa-bar:#f1f5f9}
+body{background:var(--bg);color:var(--ink);scroll-behavior:smooth}
+.top{background:linear-gradient(180deg,#0b1120,#0e1626)!important;border-bottom:1px solid var(--line)}
+.card,.sound{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:none}
+@media (min-width:1024px){
+  body{padding-left:256px}
+  .hero .logoA{display:none}
+  .sidenav{position:fixed;top:0;bottom:0;left:0;width:256px;display:flex;flex-direction:column;gap:12px;padding:16px 14px;background:#0b0e14;border-right:1px solid var(--line);overflow-y:auto;z-index:70}
+}
+@media (max-width:1023px){.sidenav{display:none}}
+.snav-logo{padding:4px 6px 10px;border-bottom:1px solid var(--line)}
+.snav-logo svg{display:block;width:100%;height:auto}
+.snav-logo small{display:block;margin-top:6px;font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-align:center}
+.snav-nav{display:flex;flex-direction:column;gap:2px}
+.snav-nav a{display:block;padding:9px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.9rem}
+.snav-nav a:hover,.snav-nav a:focus-visible{background:rgba(59,130,246,.14);color:var(--ink)}
+.snav-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.snav-card b{display:block;font-size:1.4rem;font-weight:800;letter-spacing:.02em}
+.snav-card span{font-size:.72rem;color:var(--muted)}
+.snav-foot{margin-top:auto;font-size:.7rem;color:var(--muted);text-align:center;padding:8px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:1024px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cols>section{min-width:0;margin-top:0}
+.cols h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+#newslist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+#newslist li{position:relative;padding-left:14px;font-size:.86rem;line-height:1.4}
+#newslist li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--alert)}
+#schpub{list-style:none;margin:0;padding:0}
+#schpub li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-left:3px solid transparent;border-radius:8px;font-size:.86rem}
+#schpub li.now2{border-left-color:var(--alert);background:rgba(239,68,68,.12);font-weight:700}
+#schpub .schph{color:var(--muted);font-size:.85rem;padding:8px 10px}
+</style>
+<script>
+(function(){
+var wrap=document.querySelector('.colA>div');if(!wrap)return;
+function $(i){return document.getElementById(i)}
+/* yan panel */
+var side=document.createElement('aside');side.className='sidenav';
+side.innerHTML='<div class="snav-logo"><svg viewBox="0 0 240 64" aria-hidden="true"><use href="#lgh"/></svg><small>TV, Radio &amp; Media</small></div>'+
+'<nav class="snav-nav"><a href="#tv">Ana Səhifə</a><a href="#tv">Canlı TV</a><a href="#radiobar">Canlı Radio</a><a href="#messages">Mesajlar</a><a href="#news">Xəbərlər</a></nav>'+
+'<div class="snav-card"><b id="snclk">--:--</b><span id="sndt"></span></div>'+
+'<div class="snav-foot">Birlikdə daha güclüyük!</div>';
+document.body.appendChild(side);
+var tv=document.querySelector('.tv');if(tv)tv.id='tv';
+/* üç sütun: xəbərlər, proqram cədvəli, mesajlar */
+var cols=document.createElement('div');cols.className='cols';
+var news=document.createElement('section');news.id='news';news.className='card';news.innerHTML='<h2>Xəbərlər</h2><ul id="newslist"></ul>';
+var sch=document.createElement('section');sch.id='schedule';sch.className='card';sch.innerHTML='<h2>Proqram cədvəli</h2><ul class="sch" id="schpub"></ul>';
+cols.appendChild(news);cols.appendChild(sch);
+var wa=document.querySelector('section.wa');if(wa){wa.id='messages';cols.appendChild(wa)}
+var sn=$('sn');wrap.insertBefore(cols,sn||null);
+function tick(){
+  var src=$('schl'),dst=$('schpub');
+  if(src&&dst){
+    var html=src.innerHTML;
+    if(!html){if(dst.getAttribute('data-ph')!=='1'){dst.innerHTML='<li class="schph">Cədvəl hələ doldurulmayıb</li>';dst.setAttribute('data-ph','1')}}
+    else if(dst.innerHTML!==html||dst.getAttribute('data-ph')==='1'){dst.innerHTML=html;dst.removeAttribute('data-ph')}
+  }
+  var t=$('tkt'),ul=$('newslist');
+  if(t&&ul){
+    var items=t.textContent.split('•').map(function(s){return s.trim()}).filter(function(s){return s&&!/^AZƏRTAC/i.test(s)});
+    var k=items.join('|');
+    if(ul.getAttribute('data-k')!==k){
+      ul.setAttribute('data-k',k);ul.innerHTML='';
+      items.slice(0,6).forEach(function(s){var li=document.createElement('li');li.textContent=s;ul.appendChild(li)});
+    }
+  }
+  var h=$('hclk'),c=$('snclk'),d=$('hdate'),e=$('sndt');
+  if(h&&c)c.textContent=h.textContent;
+  if(d&&e)e.textContent=d.textContent;
+}
+tick();setInterval(tick,2000);
+})();
+</script>
 </body>
 </html>
