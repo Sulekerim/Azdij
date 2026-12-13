@@ -1231,5 +1231,81 @@ var c=document.getElementById("prow").closest(".card");(document.querySelector("
 })();
 </script>
 <style>#radiobar{box-sizing:border-box;width:calc(100% - 8px)!important;gap:4px!important;overflow:hidden}#radiobar #rwave{width:24px;overflow:hidden}#radiobar>button:last-child{padding:4px 6px!important}#radiobar #rbox.rmini{width:36px}</style>
+<style>
+#dBrk summary,#dSch summary{font-weight:800}
+#bkDur{max-width:150px}
+#scht{max-width:112px}
+.ast{font-size:.78rem;margin:4px 0 8px;color:var(--muted)}
+.ast.on{color:var(--alert);font-weight:700}
+</style>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var o=$("open");if(!o)return;
+var end=$("logout").parentNode;
+function gfx(){return ct.gfx||(ct.gfx={})}
+/* ---- Fasilə kartı: öz bölməsi ---- */
+var d1=document.createElement("details");d1.id="dBrk";
+var s1=document.createElement("summary");s1.textContent="Fasilə kartı";d1.appendChild(s1);
+var row=$("bk1")?$("bk1").closest(".row"):null;if(row)d1.appendChild(row);
+var durRow=document.createElement("div");durRow.className="row";
+durRow.innerHTML='<span class="k">Müddət</span><select id="bkDur" aria-label="Fasilə kartının müddəti"><option value="0">Əl ilə bağla</option><option value="30">30 saniyə</option><option value="60">1 dəqiqə</option><option value="180">3 dəqiqə</option><option value="300">5 dəqiqə</option></select>';
+d1.appendChild(durRow);
+var st1=document.createElement("p");st1.className="ast";st1.id="bkSt";st1.setAttribute("role","status");d1.appendChild(st1);
+var d2=null;
+Array.prototype.slice.call(o.querySelectorAll("details")).forEach(function(d){var s=d.querySelector("summary");if(s&&s.textContent.trim()==="Efir cədvəli")d2=d});
+o.insertBefore(d1,d2||end);
+var until=0,tick=null;
+function brk(){var g=gfx();return g.brk||(g.brk={on:false,t:"Qısa fasilə"})}
+function paintBrk(){
+  var b=brk(),on=!!b.on,left=until?Math.max(0,Math.ceil((until-Date.now())/1000)):0;
+  st1.classList.toggle("on",on);
+  if(!on)st1.textContent="Fasilə kartı bağlıdır. Mətni yazın, sonra «Göstər» düyməsini basın.";
+  else if(until&&left>0)st1.textContent="Fasilə efirdədir: "+(b.t||"Qısa fasilə")+" — "+left+" saniyə sonra avtomatik bağlanır.";
+  else st1.textContent="Fasilə efirdədir: "+(b.t||"Qısa fasilə");
+}
+function armBrk(){
+  var b=brk(),d=+(ct.brkDur||0);
+  clearInterval(tick);tick=null;until=0;
+  if(b.on&&d>0){
+    until=Date.now()+d*1000;
+    tick=setInterval(function(){
+      if(Date.now()>=until){clearInterval(tick);tick=null;until=0;b.on=false;save();applyGfx();paintBrk();return}
+      paintBrk();
+    },1000);
+  }
+  paintBrk();
+}
+$("bkDur").value=String(+(ct.brkDur||0));
+$("bkDur").addEventListener("change",function(){ct.brkDur=+this.value;save();armBrk()});
+$("tgbrk").addEventListener("click",function(){armBrk()});
+if($("bk1"))$("bk1").addEventListener("input",function(){paintBrk()});
+d1.open=true;armBrk();
+/* ---- Efir cədvəli: idarəetmə bölməsi ---- */
+if(!d2){
+  d2=document.createElement("details");d2.id="dSch";
+  var s2=document.createElement("summary");s2.textContent="Efir cədvəli";d2.appendChild(s2);
+  o.insertBefore(d2,end);
+}else{d2.id="dSch"}
+var wrap=$("schwrap");if(wrap)d2.appendChild(wrap);
+var ctl=document.createElement("div");ctl.className="row";
+ctl.innerHTML='<span class="k">Yeni sətir</span><input id="scht" type="time" aria-label="Başlama saatı"><input id="schn" type="text" maxlength="60" placeholder="Verilişin adı" aria-label="Verilişin adı"><button type="button" id="schadd">Əlavə et</button><button type="button" id="schclr">Təmizlə</button>';
+var st2=document.createElement("p");st2.className="ast";st2.id="schSt";st2.setAttribute("role","status");
+d2.insertBefore(ctl,wrap||null);d2.insertBefore(st2,wrap||null);
+function slines(){return (ct.sched||"").split("\n").map(function(l){return l.trim()}).filter(Boolean)}
+function paintSch(){
+  var cur=document.querySelector("#schl li.now2");
+  st2.textContent=cur?("İndi efirdə: "+cur.textContent.replace(/\s+/g," ").trim()):"Cədvəldə proqram yoxdur. Saat və ad yazıb «Əlavə et» düyməsini basın.";
+}
+function scommit(L){ct.sched=L.join("\n");save();if($("schin"))$("schin").value=ct.sched;schedule();paintSch()}
+$("schadd").addEventListener("click",function(){
+  var t=$("scht").value,n=$("schn").value.trim();
+  if(!t||!n){st2.textContent="Saat və verilişin adını yazın.";return}
+  var L=slines();L.push(t+" "+n);scommit(L);$("schn").value="";$("scht").value="";
+});
+$("schclr").addEventListener("click",function(){scommit([])});
+setInterval(paintSch,8000);d2.open=true;paintSch();
+})();
+</script>
 </body>
 </html>
